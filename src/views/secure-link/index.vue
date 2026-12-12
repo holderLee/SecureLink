@@ -216,10 +216,11 @@ const handleSecureTransport = async () => {
   transportLoading.value = true;
   try {
     const plain = { password: "123456", probe: true, at: Date.now() };
+    // 只加密一次：面板展示与真实请求体共用同一份 EncryptDataDto（AES-GCM 每次随机 IV，二次加密必然不一致）
     const enc = await encryptDataWithDEK(plain, dek);
     encryptPayload.value = JSON.stringify(enc, null, 2);
 
-    const res: any = await secureEcho(plain);
+    const res: any = await secureEcho(plain, enc);
     decryptPreview.value = JSON.stringify(res?.data ?? res, null, 2);
     playStep.value = Math.max(playStep.value, 2);
     notify("success", "加密传输与验签成功");

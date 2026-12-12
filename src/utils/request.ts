@@ -73,8 +73,10 @@ service.interceptors.request.use(
           new Error("DEK 不存在，请先完成 frontendId + 密钥协商")
         );
       }
+      // data 始终是加密前明文（供验签）；若传入 encryptedData 则直接作为请求体，避免二次加密导致演示密文与抓包不一致
       plainForSign = config.data ?? {};
-      config.data = await encryptDataWithDEK(plainForSign, dek);
+      config.data =
+        config.encryptedData ?? (await encryptDataWithDEK(plainForSign, dek));
     }
 
     if (config.sign) {
