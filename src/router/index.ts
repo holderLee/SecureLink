@@ -1,70 +1,74 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from "vue-router";
 
-/**
- * Vite base 保持 /secureLink/（资源路径需要尾 /）。
- * Router history 用无尾 / 的 base；Vue Router 4 仍可能把首页写成 /secureLink/，
- * 用 afterEach + replaceState 压回无尾 /，路由表本身不用每个 path 加前缀。
- */
-const historyBase =
-  String(import.meta.env.BASE_URL || "/").replace(/\/+$/, "") || "/";
+/** 生产挂在 /secureLink；开发为空。Vite base 仍为 /secureLink/（静态资源） */
+export const ROUTER_PREFIX =
+  String(import.meta.env.BASE_URL || "/") === "/"
+    ? ""
+    : String(import.meta.env.BASE_URL).replace(/^\/|\/$/g, "");
 
-/** 静态路由 —— 演示站无后台 Layout 壳（path 相对 history base，照常写） */
+export function withPrefix(path: string): string {
+  const normalizedPrefix = ROUTER_PREFIX.replace(/^\/|\/$/g, "");
+  if (!normalizedPrefix) return path;
+  return `/${normalizedPrefix}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+const HOME_PATH = withPrefix("") || "/";
+
+/** 静态路由 —— 演示站无后台 Layout 壳 */
 export const constantRoutes: RouteRecordRaw[] = [
   {
-    path: "/",
-    name: "Home",
-    component: () => import("@/views/secure-link/index.vue"),
-    meta: {
-      title: "SecureLink",
-    },
-  },
-  {
-    path: "/secure/secure-link",
-    redirect: "/",
-  },
-  {
-    path: "/401",
-    component: () => import("@/views/error-page/401.vue"),
-    meta: { hidden: true },
-  },
-  {
-    path: "/404",
-    component: () => import("@/views/error-page/404.vue"),
-    meta: { hidden: true },
-  },
-  {
-    path: "/:pathMatch(.*)*",
-    redirect: "/404",
+    path: HOME_PATH,
+    children: [
+      {
+        path: "",
+        name: "Home",
+        component: () => import("@/views/secure-link/index.vue"),
+        meta: {
+          title: "SecureLink",
+        },
+      },
+      {
+        path: "secure/secure-link",
+        redirect: { name: "Home" },
+      },
+      {
+        path: "401",
+        name: "Page401",
+        component: () => import("@/views/error-page/401.vue"),
+        meta: { hidden: true },
+      },
+      {
+        path: "404",
+        name: "Page404",
+        component: () => import("@/views/error-page/404.vue"),
+        meta: { hidden: true },
+      },
+      {
+        path: ":pathMatch(.*)*",
+        redirect: { name: "Page404" },
+      },
+    ],
   },
 ];
 
 const router = createRouter({
-  history: createWebHistory(historyBase),
+  history: createWebHistory(),
   routes: constantRoutes as RouteRecordRaw[],
   scrollBehavior: () => ({ left: 0, top: 0 }),
 });
 
-/** 仅去掉「应用根路径」上的尾斜杠：/secureLink/ → /secureLink */
-function stripRootTrailingSlash() {
-  if (historyBase === "/") return;
-  const { pathname, search, hash } = window.location;
-  if (pathname === `${historyBase}/`) {
-    window.history.replaceState(
-      window.history.state,
-      "",
-      `${historyBase}${search}${hash}`
-    );
-  }
-}
-
-router.afterEach(() => {
-  stripRootTrailingSlash();
-});
-
-router.isReady().then(stripRootTrailingSlash);
-
 export function resetRouter() {
-  router.replace({ path: "/" });
+  router.replace({ name: "Home" });
 }
+
+router.beforeEach((to, _from, next) => {
+  if (to.path !== "/" && to.path.endsWith("/")) {
+    const { query, hash } = to;
+    const nextPath = to.path.replace(/\/+$/, "");
+    next({ path: nextPath, query, hash, replace: true });
+    return;
+  }
+  next();
+});
 
 export default router;
