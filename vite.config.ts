@@ -9,6 +9,8 @@ const pathSrc = resolve(__dirname, "src");
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, process.cwd());
   return {
+    // 与 Nginx location /secureLink/ 及 /var/www/secureLink 对齐
+    base: mode === "production" ? "/secureLink/" : "/",
     resolve: {
       alias: {
         "@": pathSrc,
@@ -36,10 +38,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       proxy: {
         /**
          * 反向代理解决跨域配置
-         * http://localhost:3000/dev-api/users (F12可见请求路径) => http://localhost:8989/users (实际请求后端 API 路径)
+         * http://localhost:3000/dev-api/... => VITE_APP_API_URL（luckyview-server，默认 9000）
          *
          * env.VITE_APP_BASE_API: /dev-api
-         * env.VITE_APP_API_URL: http://localhost:8989
+         * env.VITE_APP_API_URL: http://localhost:9000
          */
         [env.VITE_APP_BASE_API]: {
           changeOrigin: true,
