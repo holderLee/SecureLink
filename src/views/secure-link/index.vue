@@ -50,6 +50,9 @@ let actionLocked = false;
 /** 操作结束后的冷却，避免接口过快时连点立刻再发 */
 const ACTION_COOLDOWN_MS = 1500;
 let cooldownUntil = 0;
+/** 加密传输隐式次数上限：仅内存计数，刷新页面后重置 */
+const TRANSPORT_CLICK_LIMIT = 3;
+let transportClickCount = 0;
 
 const notify = (type: "success" | "error" | "warning", message: string) => {
   ElMessage.closeAll();
@@ -204,6 +207,7 @@ const handleInit = async () => {
 
 /** 加密 + 验签往返探测 */
 const handleSecureTransport = async () => {
+  if (transportClickCount >= TRANSPORT_CLICK_LIMIT) return;
   if (!canStartAction()) return;
   const dek = keyManager.getDek();
   const signKey = keyManager.getSignKey();
@@ -212,6 +216,7 @@ const handleSecureTransport = async () => {
     return;
   }
 
+  transportClickCount += 1;
   beginAction();
   transportLoading.value = true;
   try {
@@ -274,7 +279,10 @@ refreshState();
     <!-- Hero -->
     <header class="sl-hero">
       <p class="sl-hero__eyebrow">Frontend Security Demo</p>
-      <h1 class="sl-hero__brand">SecureLink</h1>
+      <div class="sl-hero__brand-row">
+        <img class="sl-hero__logo" src="@/assets/logo.svg" alt="SecureLink" />
+        <h1 class="sl-hero__brand">SecureLink</h1>
+      </div>
       <p class="sl-hero__tagline">
         面向浏览器到业务服务的敏感链路：密钥协商、字段加密与请求验签一体落地。
       </p>
@@ -505,6 +513,20 @@ refreshState();
   color: var(--sl-teal);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.sl-hero__brand-row {
+  display: flex;
+  gap: clamp(12px, 2.4vw, 18px);
+  align-items: center;
+}
+
+.sl-hero__logo {
+  flex-shrink: 0;
+  width: clamp(44px, 8vw, 64px);
+  height: clamp(44px, 8vw, 64px);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgb(13 148 136 / 28%);
 }
 
 .sl-hero__brand {
@@ -949,6 +971,10 @@ refreshState();
 
 /* ----- Phone ----- */
 @media (width <= 640px) {
+  .sl-hero__brand-row {
+    align-items: flex-start;
+  }
+
   .sl-cases__grid,
   .sl-flow__list {
     grid-template-columns: 1fr;
