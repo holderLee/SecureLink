@@ -9,6 +9,7 @@ defineOptions({
 
 import { computed, ref } from "vue";
 import { ElMessage } from "element-plus";
+import SvgIcon from "@/components/SvgIcon/index.vue";
 import {
   SECURE_LINK_MOCK,
   useFrontendCrypto,
@@ -18,6 +19,8 @@ import {
   jsonToBase64,
   secureEcho,
 } from "@/secure-link";
+
+const GITHUB_URL = "https://github.com/holderLee/SecureLink";
 
 const { fetchFrontendId, fetchSecurityParam, getLocalStorageWithExpiry } =
   useFrontendCrypto();
@@ -276,6 +279,16 @@ refreshState();
   <div class="sl-page">
     <div class="sl-mesh" aria-hidden="true"></div>
 
+    <a
+      class="sl-github"
+      :href="GITHUB_URL"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="在 GitHub 打开 SecureLink 仓库"
+    >
+      <SvgIcon icon-class="github" size="22px" />
+    </a>
+
     <!-- Hero -->
     <header class="sl-hero">
       <p class="sl-hero__eyebrow">Frontend Security Demo</p>
@@ -462,6 +475,35 @@ refreshState();
   overflow-x: hidden;
   color: var(--sl-ink);
   background: #f4faf9;
+}
+
+.sl-github {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--sl-ink);
+  background: rgb(255 255 255 / 82%);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--sl-line);
+  border-radius: 50%;
+  box-shadow: 0 8px 20px rgb(15 23 42 / 8%);
+  transition: color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sl-github:hover {
+  color: var(--sl-teal);
+  box-shadow: 0 10px 24px rgb(13 148 136 / 18%);
+  transform: translateY(-1px);
+}
+
+.sl-github:focus-visible {
+  outline: 2px solid var(--sl-teal);
+  outline-offset: 2px;
 }
 
 .sl-mesh {
@@ -1010,6 +1052,7 @@ refreshState();
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sl-github,
   .sl-hero,
   .sl-cases__item,
   .sl-flow__item,
