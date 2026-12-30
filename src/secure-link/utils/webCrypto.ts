@@ -1,7 +1,7 @@
 /**
  * SecureLink 前端密码学能力（基于 Web Crypto API）
  *
- * 覆盖技术方案中的三类算法：
+ * 覆盖三类算法：
  * 1) RSA-OAEP-2048：仅用于密钥交换（解密后端/Vault 返回的 EDEK → DEK）
  * 2) AES-256-GCM：业务数据加解密；以及解密 eSignKey → signKey
  * 3) HMAC-SHA256：接口验签，产出十六进制 sign 放到请求头
@@ -82,7 +82,7 @@ export const jsonToBase64 = (input: string): string => {
       normalized = JSON.stringify({ value: normalized });
     }
 
-    // 必须按 UTF-8 字节编码，再转 Base64（与方案一致）
+    // 必须按 UTF-8 字节编码，再转 Base64
     const uint8Array = new TextEncoder().encode(normalized);
     const base64 = arrayBufferToBase64(uint8Array);
     return base64;
@@ -211,7 +211,7 @@ export const decryptWithNative = async (
       fullCipher
     );
 
-    // DEK 后续加解密都以 Base64 字符串在内存中传递（与原项目一致）
+    // DEK 后续加解密都以 Base64 字符串在内存中传递
     const _dek = arrayBufferToBase64(dekBuf);
     const _signKey = new TextDecoder().decode(plainBuf);
 
@@ -230,7 +230,7 @@ export const decryptWithNative = async (
 /**
  * 用 DEK 加密业务明文对象 → EncryptDataDto 字段
  *
- * 输出字段对应方案：
+ * 输出字段：
  * - ciphertext / iv / tag：均为 Base64
  * - encrypt: true：标记该 body 已加密
  *
@@ -275,7 +275,7 @@ export const encryptDataWithDEK = async (plainObj: any, _dek: String) => {
  * 用 DEK 解密响应中的 EncryptDataDto.data
  *
  * @param enc 含 iv / ciphertext / tag（Base64）
- * @param _dek 实际运行中多为 Base64 字符串（沿用原项目入参习惯）
+ * @param _dek 实际运行中多为 Base64 字符串
  * @returns UTF-8 明文 JSON 字符串，调用方自行 JSON.parse
  */
 export const decryptDataWithDEK = async (
@@ -314,13 +314,13 @@ export const decryptDataWithDEK = async (
 /**
  * 生成请求签名 sign（HMAC-SHA256 → hex）
  *
- * 约定流程（与方案一致）：
+ * 约定流程：
  * 1. 准备参数：token / nonce / timestamp / lang / param（null 当 ""）
  * 2. param 已是 Base64 后的业务参数
  * 3. 按参数名升序排序，拼 key=value&key=value
  * 4. 用 signKey 做 HMAC-SHA256，输出小写十六进制
  *
- * 注意：当前排序拼接仍使用入参 params（与原 bycard 实现保持一致）；
+ * 注意：当前排序拼接仍使用入参 params；
  * File 场景会先算哈希到 processedParams，后续若要完全生效需与排序源对齐。
  */
 export const generateSignature = async (
@@ -350,7 +350,7 @@ export const generateSignature = async (
     }
   }
 
-  // 3) 参数名升序 + 拼接（保持与原项目一致）
+  // 3) 参数名升序 + 拼接
   const sorted = Object.keys(params)
     .sort()
     .map((k) => `${k}=${params[k]}`)

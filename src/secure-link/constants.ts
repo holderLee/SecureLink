@@ -2,14 +2,14 @@
  * SecureLink 常量定义
  *
  * 说明：
- * - 错误码与《敏感数据安全传输与接口验签技术方案》/原 bycard 前端 apiCode 对齐
+ * - 错误码与后端约定保持一致
  * - 业务侧收到这些 code 时，通常需要重新走 frontendId + 密钥协商
  */
 
 /** 接口成功 */
 export const SUCCESS_CODE = 0;
 
-/** frontendId 无效/过期（技术方案：INVALID_FRONTEND_ID） */
+/** frontendId 无效/过期（INVALID_FRONTEND_ID） */
 export const FRONTEND_ID_EXPIRED_CODE = 1002059;
 
 /** 加密失败 */
@@ -21,7 +21,7 @@ export const DECRYPT_FAILED_CODE = 1002061;
 /** 请求 KMS/Vault 失败 */
 export const REQUEST_KMS_FAIL_CODE = 1002062;
 
-/** 验签失败/签名无效（技术方案：INVALID_SIGNATURE） */
+/** 验签失败/签名无效（INVALID_SIGNATURE） */
 export const VERIFY_SIGN_EXPIRED_CODE = -201;
 
 /**

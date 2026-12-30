@@ -22,7 +22,7 @@ export const objectToQueryString = (obj: any, options: any = {}) => {
     // undefined 直接跳过，不参与签名串
     if (value === undefined) continue;
 
-    // null / 空串：按方案“空值可保留为空”
+    // null / 空串：空值可保留为空
     if (value === null || value === "") {
       if (includeEmpty) {
         const encodedKey = encode ? encodeURIComponent(key) : key;
